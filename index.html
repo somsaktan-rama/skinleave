@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ระบบลางาน สาขาวิชาโรคผิวหนัง 1.17 A</title>
-  
+  <title>ระบบลางาน สาขาวิชาโรคผิวหนัง 1.10</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  
+
   <style>
     body { background-color: #f0f2f5; font-family: 'Sarabun', sans-serif; transition: background-color 0.3s; }
     .card { border-radius: 12px; border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
@@ -18,26 +19,25 @@
     .flex-card { background: white; border-radius: 15px; overflow: hidden; border: 1px solid #ddd; max-width: 350px; margin: 0 auto; }
     .flex-header { background-color: #00b900; color: white; padding: 15px; text-align: center; font-weight: bold; }
     .flex-body { padding: 20px; }
-    .flex-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
-    .flex-label { color: #888; }
-    .flex-value { font-weight: bold; text-align: right; }
+    .flex-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; gap: 10px; }
+    .flex-label { color: #888; white-space: nowrap; }
+    .flex-value { font-weight: bold; text-align: right; word-break: break-word; }
     .flex-footer { background: #f8f8f8; padding: 10px; text-align: center; font-size: 12px; color: #999; border-top: 1px dashed #ddd; }
   </style>
 </head>
 <body>
 
-<div class="container mt-3 mb-5" id="app">
-  
-<!-- ================= เริ่มต้นส่วน Login ================= -->
+<div class="container mt-3 mb-5" id="app" style="max-width: 540px;">
+
+  <!-- ================= Login ================= -->
   <div id="view-login" class="card p-4">
     <div class="text-center mb-4">
-        <h4 class="fw-bold">ระบบลางานออนไลน์</h4>
-        <span class="text-muted">สาขาโรคผิวหนัง 1.17</span>
+      <h4 class="fw-bold">ระบบลางานออนไลน์</h4>
+      <span class="text-muted">สาขาโรคผิวหนัง 1.10</span>
     </div>
-    
+
     <div id="line-status" class="text-center small text-secondary mb-3">กำลังตรวจสอบการเชื่อมต่อ...</div>
 
-    <!-- 🟢 ส่วนที่ 1: ปุ่ม LINE Login (จะแสดงเมื่อยังไม่ได้ล็อกอิน) -->
     <div id="line-login-section" class="hidden text-center mb-4">
       <button class="btn btn-success btn-lg w-100 shadow-sm" style="background-color: #00B900; border: none;" onclick="liff.login()">
         💬 เข้าสู่ระบบด้วย LINE
@@ -45,27 +45,29 @@
       <small class="text-danger d-block mt-2">**ต้องล็อกอิน LINE เพื่อทำรายการลางาน**</small>
     </div>
 
-    <!-- 🟢 ส่วนที่ 2: ช่องกรอกรหัส (จะแสดงเมื่อล็อกอิน LINE สำเร็จแล้ว) -->
     <div id="rama-login-section" class="hidden">
       <div class="mb-3">
         <label class="form-label small fw-bold text-primary">ยืนยันรหัส RamaID (เฉพาะตัวเลข)</label>
-        <input type="tel" pattern="[0-9]*" inputmode="numeric" id="login-id" class="form-control form-control-lg text-center" placeholder="รหัสบุคคล" maxlength="6">
+        <input type="tel" pattern="[0-9]*" inputmode="numeric" id="login-id"
+               class="form-control form-control-lg text-center" placeholder="รหัสบุคคล" maxlength="6"
+               oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);"
+               onkeydown="if(event.key === 'Enter') doLogin();">
       </div>
       <button class="btn btn-primary btn-lg w-100 mb-3" id="btn-login" onclick="doLogin()">เข้าสู่ระบบ</button>
     </div>
-    
+
     <hr>
     <button class="btn btn-outline-secondary w-100" onclick="showView('view-search')">🔍 ค้นหาข้อมูลการลา (อ่านอย่างเดียว)</button>
   </div>
-  <!-- ================= สิ้นสุดส่วน Login ================= -->
 
+  <!-- ================= Main ================= -->
   <div id="view-main" class="hidden">
     <div class="app-header text-center mb-4">
       <h5 id="display-name" class="mb-1">ชื่อ-สกุล</h5>
       <div class="mb-2"><span class="badge bg-light text-primary" id="display-group">Group</span></div>
       <small id="display-rama-id" class="opacity-75"></small>
     </div>
-    
+
     <div class="card p-3 mb-3">
       <h5 class="fw-bold text-primary mb-3">กรอกแบบฟอร์มการลา</h5>
       <div class="mb-3">
@@ -81,7 +83,7 @@
           <option value="ตรวจ">ลาตรวจคลินิก</option>
         </select>
       </div>
-      
+
       <div class="mb-3">
         <label class="fw-bold">วันที่เริ่มต้นลา</label>
         <input type="date" id="leave-date" class="form-control" onchange="checkDateValidity()" disabled>
@@ -94,18 +96,19 @@
       </div>
 
       <div id="line-warning" class="alert alert-warning small hidden">
-        ⚠️ คุณเข้าใช้งานผ่านเบราว์เซอร์ปกติ ระบบอนุญาตให้ดูข้อมูลได้เท่านั้น หากต้องการลางาน กรุณาเปิด 
-        <a href="https://liff.line.me/2009672880-fTIAHxNE" target="_blank" class="fw-bold text-decoration-underline text-danger">ลิงก์นี้</a> 
+        ⚠️ คุณเข้าใช้งานผ่านเบราว์เซอร์ปกติ ระบบอนุญาตให้ดูข้อมูลได้เท่านั้น หากต้องการลางาน กรุณาเปิด
+        <a href="https://liff.line.me/2009672880-fTIAHxNE" target="_blank" class="fw-bold text-decoration-underline text-danger">ลิงก์นี้</a>
         ผ่านแอปพลิเคชัน LINE
       </div>
 
       <button class="btn btn-primary btn-lg w-100 mb-2" id="btn-next" onclick="prepareExamSelection()" disabled>ถัดไป (ระบุช่วงเวลาลาตรวจคลินิก)</button>
     </div>
-    
+
     <button class="btn btn-info w-100 mb-3 text-white" style="background-color: #0dcaf0; border: none;" onclick="loadMyLeaves()">📅 วันลาของฉัน (นับจากวันนี้)</button>
     <button class="btn btn-light text-danger w-100 shadow-sm" onclick="logout()">ออกจากระบบ</button>
   </div>
 
+  <!-- ================= My Leave ================= -->
   <div id="view-my-leave" class="hidden">
     <div class="card p-3 mb-3 shadow-sm border-0">
       <h5 class="fw-bold mb-3 text-info">📅 รายการลาที่กำลังจะมาถึง</h5>
@@ -114,11 +117,11 @@
     </div>
   </div>
 
+  <!-- ================= Exam & Note ================= -->
   <div id="view-exam" class="hidden">
     <div class="p-2 mb-3"><h5 class="fw-bold">ระบุช่วงเวลาลาตรวจคลินิก</h5></div>
     <div id="exam-list-container"></div>
-    
-<!-- 🟢 ส่วนที่เพิ่มใหม่: เลือกสถานที่ -->
+
     <div class="card p-3 mt-3 mb-3 border-primary bg-light shadow-sm">
       <h6 class="fw-bold mb-2 text-primary">สถานที่ออกตรวจ <span class="text-danger">*</span></h6>
       <div class="d-flex gap-4">
@@ -133,11 +136,9 @@
       </div>
       <small class="text-muted mt-1">(กรุณาเลือกอย่างน้อย 1 ช่อง)</small>
     </div>
-    <!-- 🟢 สิ้นสุดส่วนที่เพิ่มใหม่ -->    
 
-    <!-- 🟢 ส่วนที่เพิ่มใหม่: เหตุผลเพิ่มเติม -->
     <div class="mb-3 text-start">
-      <label class="form-label fw-bold text-secondary">📝 เหตุผลเพิ่มเติม / สถานที่ (ถ้ามี):</label>
+      <label class="form-label fw-bold text-secondary">📝 เหตุผลเพิ่มเติม / สถานที่ <span id="note-required-mark" class="text-danger hidden">*</span></label>
       <textarea id="leave-note" class="form-control shadow-sm border-secondary" rows="2" placeholder="เช่น ไปราชการที่..., ท้องเสีย..."></textarea>
     </div>
 
@@ -147,55 +148,77 @@
     </div>
   </div>
 
+  <!-- ================= Confirm ================= -->
   <div id="view-confirm" class="hidden">
     <div class="alert alert-info small text-center mb-3">ตรวจสอบความถูกต้องและบันทึกหน้าจอไว้ก่อนยืนยัน</div>
     <div class="flex-card mb-4" id="flex-capture">
-        <div class="flex-header">ใบยืนยันขอลางาน</div>
-        <div class="flex-body">
-            <div class="flex-item"><span class="flex-label">ผู้ขอลา</span><span class="flex-value" id="f-name">-</span></div>
-            <div class="flex-item"><span class="flex-label">สายงาน</span><span class="flex-value" id="f-group">-</span></div>
-            <hr>
-            <div class="flex-item"><span class="flex-label">ประเภท</span><span class="flex-value text-primary" id="f-type">-</span></div>
-            <div class="flex-item"><span class="flex-label">เริ่มวันที่</span><span class="flex-value" id="f-start">-</span></div>
-            <div class="flex-item"><span class="flex-label">รวม</span><span class="flex-value" id="f-dur">-</span></div>
-            <div class="flex-item"><span class="flex-label">สถานที่ออกตรวจ</span><span class="flex-value text-success" id="f-floor">-</span></div>
-            <!-- 🟢 เพิ่มบรรทัดนี้ เพื่อโชว์เหตุผลในใบสรุปก่อนกดส่ง -->
-            <div class="flex-item"><span class="flex-label">เหตุผลเพิ่มเติม</span><span class="flex-value text-danger" id="f-note">-</span></div>
-          
-            <div class="mt-3 p-2 bg-light rounded" style="font-size:12px;">
-                <strong>รายละเอียดลาตรวจ:</strong>
-                <div id="f-exams" class="mt-1"></div>
-            </div>
+      <div class="flex-header">ใบยืนยันขอลางาน</div>
+      <div class="flex-body">
+        <div class="flex-item"><span class="flex-label">ผู้ขอลา</span><span class="flex-value" id="f-name">-</span></div>
+        <div class="flex-item"><span class="flex-label">สายงาน</span><span class="flex-value" id="f-group">-</span></div>
+        <hr>
+        <div class="flex-item"><span class="flex-label">ประเภท</span><span class="flex-value text-primary" id="f-type">-</span></div>
+        <div class="flex-item"><span class="flex-label">เริ่มวันที่</span><span class="flex-value" id="f-start">-</span></div>
+        <div class="flex-item"><span class="flex-label">รวม</span><span class="flex-value" id="f-dur">-</span></div>
+        <div class="flex-item"><span class="flex-label">สถานที่ออกตรวจ</span><span class="flex-value text-success" id="f-floor">-</span></div>
+        <div class="flex-item"><span class="flex-label">เหตุผลเพิ่มเติม</span><span class="flex-value text-danger" id="f-note">-</span></div>
+
+        <div class="mt-3 p-2 bg-light rounded" style="font-size:12px;">
+          <strong>รายละเอียดลาตรวจ:</strong>
+          <div id="f-exams" class="mt-1"></div>
         </div>
-        <div class="flex-footer">สร้างโดยระบบลางานอัตโนมัติ<br><span id="f-time"></span></div>
+      </div>
+      <div class="flex-footer">สร้างโดยระบบลางานอัตโนมัติ<br><span id="f-time"></span></div>
     </div>
     <div class="d-flex flex-column gap-2">
-        <button class="btn btn-success btn-lg shadow-sm" id="btn-submit" onclick="submitLeave()">ยืนยันและส่งข้อมูล</button>
-        <button class="btn btn-link text-secondary" onclick="showView('view-exam')">แก้ไขข้อมูล</button>
+      <button class="btn btn-success btn-lg shadow-sm" id="btn-submit" onclick="submitLeave()">ยืนยันและส่งข้อมูล</button>
+      <button class="btn btn-link text-secondary" onclick="showView('view-exam')">แก้ไขข้อมูล</button>
     </div>
   </div>
 
+  <!-- ================= Search ================= -->
   <div id="view-search" class="hidden card p-3">
-    <h5 class="mb-3">ค้นหาข้อมูลการลา</h5>
+    <h5 class="mb-3 fw-bold">🔍 ค้นหาข้อมูลการลาประจำวัน</h5>
     <div class="mb-3"><input type="date" id="search-date" class="form-control"></div>
     <button class="btn btn-primary w-100 mb-3" onclick="executeSearch()">ค้นหา</button>
     <div id="search-results"></div>
-    <hr><button class="btn btn-secondary w-100" onclick="showView('view-login')">กลับหน้าแรก</button>
+    <hr>
+    <button class="btn btn-secondary w-100" onclick="showView(currentUser ? 'view-main' : 'view-login')">กลับหน้าแรก</button>
   </div>
 </div>
 
 <script>
-  // 📍================ แก้ไขแค่ 2 บรรทัดนี้ ================📍
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwmRMQDNTAEL6AxwWGC4WrOYstKO_uLlQJ06sUf_sbzbxPthhi6K5Yb1GX4sKOs6jW4/exec'; 
-    const MY_LIFF_ID = '2009672880-fTIAHxNE';
-  // =====================================================
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwmRMQDNTAEL6AxwWGC4WrOYstKO_uLlQJ06sUf_sbzbxPthhi6K5Yb1GX4sKOs6jW4/exec';
+  const MY_LIFF_ID = '2009672880-fTIAHxNE';
+  const MANDATORY_NOTE_TYPES = ['กิจ', 'ประชุม', 'ต่างประเทศ', 'เรียนเลือก'];
 
   let currentUser = null;
   let systemData = { holidays: [], leaveTypes: [] };
   let calculatedLeaveDays = [];
-  let lineProfile = { uid: '', displayName: '' }; 
+  let lineProfile = { uid: '', displayName: '' };
 
-  // --- Helpers ---
+  // --- UI Helpers (SweetAlert2) ---
+  function uiAlert(title, text = '', icon = 'warning') {
+    if (typeof Swal !== 'undefined') {
+      return Swal.fire({ icon, title, text, confirmButtonColor: '#0d6efd' });
+    }
+    alert(text ? `${title}\n${text}` : title);
+  }
+
+  async function uiConfirm(title, text = '', confirmText = 'ยืนยัน', confirmColor = '#0d6efd') {
+    if (typeof Swal !== 'undefined') {
+      const res = await Swal.fire({
+        icon: 'question', title, text,
+        showCancelButton: true,
+        confirmButtonText: confirmText,
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: confirmColor
+      });
+      return res.isConfirmed;
+    }
+    return confirm(text || title);
+  }
+
   function formatDateStr(date) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -203,30 +226,34 @@
     return `${y}-${m}-${d}`;
   }
 
-  function showView(viewId) {
-    document.querySelectorAll('.container > div[id^="view-"]').forEach(el => el.classList.add('hidden'));
-    document.getElementById(viewId).classList.remove('hidden');
-    window.scrollTo(0,0);
+  function parseYMD(ymdStr) {
+    const [y, m, d] = ymdStr.split('-').map(Number);
+    return new Date(y, m - 1, d);
   }
 
-   async function callAPI(action, data = {}) {
+  function showView(viewId) {
+    document.querySelectorAll('#app > div[id^="view-"]').forEach(el => el.classList.add('hidden'));
+    document.getElementById(viewId).classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+
+  async function callAPI(action, data = {}) {
     const response = await fetch(API_URL, {
       method: 'POST',
-      body: JSON.stringify({ action: action, ...data }) // ส่งแค่ข้อมูลเพียวๆ
+      body: JSON.stringify({ action, ...data })
     });
     return response.json();
   }
 
-  // --- Device & IP Info ---
   function getDeviceDetails() {
     const ua = navigator.userAgent;
-    let browser = "UnknownBrowser"; let os = "UnknownOS"; let device = "Desktop";
+    let browser = "UnknownBrowser", os = "UnknownOS", device = "Desktop";
     if (ua.includes("Edg")) browser = "Edge";
     else if (ua.includes("Chrome")) browser = "Chrome";
     else if (ua.includes("Firefox")) browser = "Firefox";
     else if (ua.includes("Safari") && !ua.includes("Chrome")) browser = "Safari";
     else if (ua.includes("Line")) browser = "LINE_InApp";
-    
+
     if (ua.includes("Win")) os = "Windows";
     else if (ua.includes("Mac")) os = "MacOS";
     if (ua.includes("Android")) { os = "Android"; device = "Mobile"; }
@@ -237,19 +264,22 @@
 
   async function getClientIP() {
     const apiSources = ['https://api.ipify.org?format=json', 'https://ipinfo.io/json'];
-    for (let url of apiSources) {
+    for (const url of apiSources) {
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 3000);
         const response = await fetch(url, { signal: controller.signal });
         clearTimeout(timeoutId);
-        if (response.ok) { const data = await response.json(); return data.ip || "Unknown IP"; }
+        if (response.ok) {
+          const data = await response.json();
+          return data.ip || "Unknown IP";
+        }
       } catch (e) {}
     }
     return "Unknown IP (Blocked)";
   }
 
-// --- Init & Tracker ---
+  // --- Init ---
   window.onload = async function() {
     const statusText = document.getElementById('line-status');
     const lineLoginSec = document.getElementById('line-login-section');
@@ -257,90 +287,71 @@
     const loginBtn = document.getElementById('btn-login');
 
     loginBtn.disabled = true;
+    try { document.getElementById('search-date').value = formatDateStr(new Date()); } catch (e) {}
 
-    try { document.getElementById('search-date').value = formatDateStr(new Date()); } catch(e) {}
-
-    // โหลดฐานข้อมูล
     callAPI('getSystemData').then(data => {
       if (data) systemData = data;
       setupLeaveRules();
     }).catch(err => console.error("Sheet Error:", err));
 
-    // เช็กสถานะ LINE
-    if (MY_LIFF_ID && MY_LIFF_ID !== 'ใส่_LIFF_ID_ของคุณที่นี่') {
+    if (MY_LIFF_ID) {
       try {
         await liff.init({ liffId: MY_LIFF_ID });
-        
         if (liff.isLoggedIn()) {
-          // กรณี: ล็อกอินผ่านแอป LINE หรือเคยกด LINE Login มาแล้ว
           const profile = await liff.getProfile();
           lineProfile.uid = profile.userId;
           lineProfile.displayName = profile.displayName;
-          
+
           statusText.innerHTML = `✅ ยืนยันตัวตน LINE: <b>${lineProfile.displayName}</b>`;
           statusText.className = "text-center small fw-bold text-success mb-3";
-          
-          // โชว์ช่องกรอกรหัส ซ่อนปุ่ม LINE
           lineLoginSec.classList.add('hidden');
           ramaLoginSec.classList.remove('hidden');
           loginBtn.disabled = false;
         } else {
-          // กรณี: เปิดในคอม แล้วยังไม่ได้ล็อกอิน
-          statusText.innerText = `⚠️ คุณยังไม่ได้เข้าสู่ระบบ LINE`;
+          statusText.innerText = '⚠️ คุณยังไม่ได้เข้าสู่ระบบ LINE';
           statusText.className = "text-center small fw-bold text-danger mb-3";
-          
-          // โชว์ปุ่ม LINE Login บังคับให้กด
           lineLoginSec.classList.remove('hidden');
           ramaLoginSec.classList.add('hidden');
         }
       } catch (err) {
         statusText.innerText = '❌ สัญญาณ LINE ขัดข้อง';
         statusText.className = "text-center small text-danger mb-3";
-        // ปล่อยให้เข้าไปกรอกรหัสได้ แต่ทำรายการลาไม่ได้
         lineLoginSec.classList.add('hidden');
         ramaLoginSec.classList.remove('hidden');
         loginBtn.disabled = false;
       }
-    } else {
-      statusText.innerText = '⚠️ ยังไม่ได้ตั้งค่าระบบ LINE';
-      statusText.className = "text-center small text-warning mb-3";
-      lineLoginSec.classList.add('hidden');
-      ramaLoginSec.classList.remove('hidden');
-      loginBtn.disabled = false;
     }
   };
-  
-  // --- Auth & Permission ---
+
+  // --- Auth ---
   async function doLogin() {
-    const idInput = document.getElementById('login-id'); // ดึงตัวกล่อง Input มาเก็บไว้
-    const id = idInput.value;
-    
-    if (!id) return alert('กรุณากรอกรหัสบุคคล');
-    
+    const idInput = document.getElementById('login-id');
+    const id = idInput.value.trim();
+    if (!id) return uiAlert('แจ้งเตือน', 'กรุณากรอกรหัสบุคคล');
+
     const btn = document.getElementById('btn-login');
     btn.disabled = true; btn.innerText = 'กำลังตรวจสอบ...';
-    
+
     try {
       const result = await callAPI('login', { ramaId: id, lineUid: lineProfile.uid, lineDisplayName: lineProfile.displayName });
-      btn.disabled = false; btn.innerText = 'เข้าสู่ระบบ';
-      
       if (result && result.success) {
         currentUser = result.data;
-        currentUser.lineUid = lineProfile.uid || ""; 
+        currentUser.lineUid = lineProfile.uid || "";
         document.getElementById('display-name').innerText = currentUser.name;
         document.getElementById('display-group').innerText = currentUser.group;
         document.getElementById('display-rama-id').innerText = 'RamaID: ' + currentUser.ramaId;
         showView('view-main');
         checkLeavePermission();
-      } else { 
-        alert(result ? result.message : "Error"); 
-        idInput.value = ''; // เคลียร์ค่าออกเมื่อรหัสผิด หรือโดนบัญชีอื่นผูกไปแล้ว
-        idInput.focus(); // นำเคอร์เซอร์กลับไปกระพริบที่ช่องกรอกอัตโนมัติ
+      } else {
+        uiAlert('เข้าสู่ระบบไม่สำเร็จ', result ? result.message : 'ไม่พบข้อมูล', 'error');
+        idInput.value = '';
+        idInput.focus();
       }
-    } catch(err) { 
-      alert(err.message); 
-      btn.disabled = false; btn.innerText = 'เข้าสู่ระบบ'; 
-      idInput.value = ''; // เคลียร์ค่าออกเมื่อระบบ Error
+    } catch (err) {
+      uiAlert('การเชื่อมต่อขัดข้อง', err.message, 'error');
+      idInput.value = '';
+    } finally {
+      btn.disabled = false; btn.innerText = 'เข้าสู่ระบบ';
     }
   }
 
@@ -351,403 +362,355 @@
       btnNext.disabled = true; btnNext.innerText = "จำกัดสิทธิ์เฉพาะการ Login ผ่าน LINE";
       alertBox.classList.remove('hidden');
     } else {
-      btnNext.disabled = false; btnNext.innerText = "ถัดไป (ระบุช่วงเวลาลาตรวจ)";
+      btnNext.disabled = false; btnNext.innerText = "ถัดไป (ระบุช่วงเวลาลาตรวจคลินิก)";
       alertBox.classList.add('hidden');
     }
   }
 
-  function logout() { currentUser = null; document.getElementById('login-id').value = ''; showView('view-login'); }
+  function logout() {
+    currentUser = null;
+    document.getElementById('login-id').value = '';
+    showView('view-login');
+  }
 
-  // --- Rules & Calculation ---
+  // --- Rules & Working Days ---
   function setupLeaveRules() {
     const type = document.getElementById('leave-type').value;
     const dateInput = document.getElementById('leave-date');
     const durationInput = document.getElementById('leave-duration');
     const hint = document.getElementById('date-hint');
     dateInput.value = ''; durationInput.innerHTML = '';
-    
-    if (!type) { dateInput.disabled = true; durationInput.disabled = true; hint.innerText = ''; return; }
 
-    const today = new Date(); today.setHours(0,0,0,0);
+    if (!type) {
+      dateInput.disabled = true; durationInput.disabled = true; hint.innerText = '';
+      return;
+    }
+
+    const today = new Date(); today.setHours(0, 0, 0, 0);
     let minDate, maxDate, durations = [];
 
-    if (type === 'ป่วย') { minDate = today; maxDate = new Date(today); maxDate.setDate(today.getDate() + 1); hint.innerText = 'วันนี้-พรุ่งนี้'; durations = [0.5, 1, 2, 3]; }
-    else if (type === 'กิจ') { minDate = new Date(today); minDate.setDate(today.getDate() + 1); maxDate = new Date(today); maxDate.setMonth(today.getMonth() + 6); hint.innerText = 'พรุ่งนี้-6เดือน'; durations = [0.5, 1, 2, 3, 4, 5]; }
-    else if (type === 'พักผ่อน' || type === 'ประชุม') { minDate = new Date(today); minDate.setDate(today.getDate() + 2); maxDate = new Date(today); maxDate.setMonth(today.getMonth() + 6); hint.innerText = 'มะรืนนี้-6เดือน'; durations = [1, 2, 3, 4, 5]; }
-    else if (type === 'เรียนเลือก') { minDate = new Date(today); minDate.setDate(today.getDate() + 1); maxDate = new Date(today); maxDate.setMonth(today.getMonth() + 6); hint.innerText = 'พรุ่งนี้-6เดือน'; for(let i=1; i<=30; i++) durations.push(i); }
-    else if (type === 'ต่างประเทศ') { minDate = new Date(today); minDate.setDate(today.getDate() + 7); maxDate = new Date(today); maxDate.setMonth(today.getMonth() + 6); hint.innerText = '7วัน-6เดือน'; for(let i=1; i<=15; i++) durations.push(i); }
-    else if (type === 'ตรวจ') { minDate = today; maxDate = new Date(today); maxDate.setMonth(today.getMonth() + 12); hint.innerText = 'วันนี้-1ปี'; durations = [1]; }
+    if (type === 'ป่วย') {
+      minDate = today; maxDate = new Date(today); maxDate.setDate(today.getDate() + 1);
+      hint.innerText = 'วันนี้-พรุ่งนี้'; durations = [0.5, 1, 2, 3];
+    } else if (type === 'กิจ') {
+      minDate = new Date(today); minDate.setDate(today.getDate() + 1);
+      maxDate = new Date(today); maxDate.setMonth(today.getMonth() + 6);
+      hint.innerText = 'พรุ่งนี้-6เดือน'; durations = [0.5, 1, 2, 3, 4, 5];
+    } else if (type === 'พักผ่อน' || type === 'ประชุม') {
+      minDate = new Date(today); minDate.setDate(today.getDate() + 2);
+      maxDate = new Date(today); maxDate.setMonth(today.getMonth() + 6);
+      hint.innerText = 'มะรืนนี้-6เดือน'; durations = [1, 2, 3, 4, 5];
+    } else if (type === 'เรียนเลือก') {
+      minDate = new Date(today); minDate.setDate(today.getDate() + 1);
+      maxDate = new Date(today); maxDate.setMonth(today.getMonth() + 6);
+      hint.innerText = 'พรุ่งนี้-6เดือน';
+      for (let i = 1; i <= 30; i++) durations.push(i);
+    } else if (type === 'ต่างประเทศ') {
+      minDate = new Date(today); minDate.setDate(today.getDate() + 7);
+      maxDate = new Date(today); maxDate.setMonth(today.getMonth() + 6);
+      hint.innerText = '7วัน-6เดือน';
+      for (let i = 1; i <= 15; i++) durations.push(i);
+    } else if (type === 'ตรวจ') {
+      minDate = today; maxDate = new Date(today); maxDate.setMonth(today.getMonth() + 12);
+      hint.innerText = 'วันนี้-1ปี'; durations = [1];
+    }
 
-    dateInput.min = formatDateStr(minDate); dateInput.max = formatDateStr(maxDate); dateInput.disabled = false;
-    durations.forEach(d => { let opt = document.createElement('option'); opt.value = d; opt.innerText = d + ' วัน'; durationInput.appendChild(opt); });
+    dateInput.min = formatDateStr(minDate);
+    dateInput.max = formatDateStr(maxDate);
+    dateInput.disabled = false;
+
+    durations.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.innerText = d + ' วัน';
+      durationInput.appendChild(opt);
+    });
     durationInput.disabled = false;
   }
 
   function checkDateValidity() {
     const dateInput = document.getElementById('leave-date');
     if (!dateInput.value) return;
-    if (dateInput.min && dateInput.value < dateInput.min) { alert('ไม่อนุญาตให้เลือกวันที่ย้อนหลัง'); dateInput.value = ''; }
-    else if (dateInput.max && dateInput.value > dateInput.max) { alert('ไม่อนุญาตให้เลือกวันที่เกินกำหนด'); dateInput.value = ''; }
+    if (dateInput.min && dateInput.value < dateInput.min) {
+      uiAlert('วันที่ไม่ถูกต้อง', 'ไม่อนุญาตให้เลือกวันที่ย้อนหลังหรือเร็วกว่าเกณฑ์ที่กำหนด');
+      dateInput.value = '';
+    } else if (dateInput.max && dateInput.value > dateInput.max) {
+      uiAlert('วันที่ไม่ถูกต้อง', 'ไม่อนุญาตให้เลือกวันที่เกินกำหนด');
+      dateInput.value = '';
+    }
   }
 
   function getWorkingDays(startDateStr, duration, leaveType) {
-    let days = []; let currentDate = new Date(startDateStr); let daysNeeded = Math.ceil(duration); let safetyNet = 0; 
+    const days = [];
+    const currentDate = parseYMD(startDateStr);
+    const daysNeeded = Math.ceil(duration);
     const safeHolidays = systemData.holidays || [];
+    let safetyNet = 0;
 
     while (days.length < daysNeeded && safetyNet < 100) {
       safetyNet++;
-      let dStr = formatDateStr(currentDate); let dayOfWeek = currentDate.getDay(); 
-      let isWeekend = (dayOfWeek === 0 || dayOfWeek === 6); let isHoliday = safeHolidays.includes(dStr);
-      
-      if (leaveType === 'ตรวจ') { if (!isHoliday) days.push(dStr); } 
-      else { if (!isWeekend && !isHoliday) days.push(dStr); }
+      const dStr = formatDateStr(currentDate);
+      const dayOfWeek = currentDate.getDay();
+      const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+      const isHoliday = safeHolidays.includes(dStr);
+
+      if (leaveType === 'ตรวจ') {
+        if (!isHoliday) days.push(dStr);
+      } else {
+        if (!isWeekend && !isHoliday) days.push(dStr);
+      }
       currentDate.setDate(currentDate.getDate() + 1);
     }
     return days;
   }
 
   // --- Flow Submit ---
-function prepareExamSelection() {
+  function prepareExamSelection() {
     const startDate = document.getElementById('leave-date').value;
     const duration = parseFloat(document.getElementById('leave-duration').value);
     const type = document.getElementById('leave-type').value;
-    if (!startDate) return alert('กรุณาเลือกวันที่');
-    
-    calculatedLeaveDays = getWorkingDays(startDate, duration, type);
-    if (calculatedLeaveDays.length === 0) return alert('ไม่พบวันทำการที่ลาได้');
+    if (!type) return uiAlert('แจ้งเตือน', 'กรุณาเลือกประเภทการลา');
+    if (!startDate) return uiAlert('แจ้งเตือน', 'กรุณาเลือกวันที่เริ่มต้นลา');
 
-    const container = document.getElementById('exam-list-container'); 
+    calculatedLeaveDays = getWorkingDays(startDate, duration, type);
+    if (calculatedLeaveDays.length === 0) return uiAlert('แจ้งเตือน', 'ไม่พบวันทำการที่ลาได้');
+
+    // แสดงเครื่องหมาย * สีแดงที่ช่องเหตุผล หากประเภทลานี้บังคับกรอก
+    const reqMark = document.getElementById('note-required-mark');
+    if (reqMark) reqMark.classList.toggle('hidden', !MANDATORY_NOTE_TYPES.includes(type));
+
+    const container = document.getElementById('exam-list-container');
     container.innerHTML = '';
-    
-    calculatedLeaveDays.forEach((dateStr) => {
-      let html = `<div class="exam-row mb-3" data-date="${dateStr}"><strong>${dateStr}</strong><br>`;
-      
-      // 🟢 แสดง Checkbox ทั้ง 3 เวลา (เช้า, บ่าย, เย็น) สำหรับการลาทุกประเภท
-      html += `
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="checkbox" value="เช้า" checked>
-          <label class="form-check-label">เช้า</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="checkbox" value="บ่าย">
-          <label class="form-check-label">บ่าย</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="checkbox" value="เย็น">
-          <label class="form-check-label">เย็น</label>
-        </div>
-      `;
-      
-      container.innerHTML += html + '</div>';
+
+    calculatedLeaveDays.forEach(dateStr => {
+      container.innerHTML += `
+        <div class="exam-row mb-3" data-date="${dateStr}">
+          <strong>${dateStr}</strong><br>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" value="เช้า" checked>
+            <label class="form-check-label">เช้า</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" value="บ่าย">
+            <label class="form-check-label">บ่าย</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" value="เย็น">
+            <label class="form-check-label">เย็น</label>
+          </div>
+        </div>`;
     });
-    
+
     showView('view-exam');
   }
 
-function showConfirmView() {
-    // 1. เช็กเงื่อนไขชั้นที่เลือก
+  function showConfirmView() {
     const floorChecks = Array.from(document.querySelectorAll('.floor-check:checked')).map(cb => cb.value);
-    
     if (floorChecks.length === 0) {
-      // ดัก Error เผื่อ SweetAlert โหลดไม่ขึ้น ให้ใช้ alert ปกติแทน
-      if (typeof Swal !== 'undefined') {
-        Swal.fire({
-          icon: 'warning',
-          title: 'แจ้งเตือน',
-          text: 'กรุณาเลือกสถานที่ออกตรวจ (ชั้น 2 หรือ ชั้น 4) อย่างน้อย 1 ช่องครับ',
-          confirmButtonColor: '#0d6efd'
-        });
-      } else {
-        alert('กรุณาเลือกสถานที่ออกตรวจ (ชั้น 2 หรือ ชั้น 4) อย่างน้อย 1 ช่องครับ');
-      }
-      return; // 🔴 หยุดการทำงานตรงนี้ ไม่เปลี่ยนหน้า
+      return uiAlert('แจ้งเตือน', 'กรุณาเลือกสถานที่ออกตรวจ (ชั้น 2 หรือ ชั้น 4) อย่างน้อย 1 ช่องครับ');
     }
 
-    // 🟢 1.5 เช็กเงื่อนไขบังคับใส่เหตุผลเพิ่มเติม
     const leaveType = document.getElementById('leave-type').value;
-    const noteInput = document.getElementById('leave-note');
-    const note = noteInput ? noteInput.value.trim() : "";
-    
-    // กำหนดประเภทการลาที่ "บังคับ" ต้องใส่เหตุผล (ปรับเพิ่มลดได้ตามต้องการครับ)
-    const mandatoryTypes = ['กิจ', 'ประชุม', 'ต่างประเทศ', 'เรียนเลือก']; 
-    
-    if (mandatoryTypes.includes(leaveType) && note === "") {
-      if (typeof Swal !== 'undefined') {
-        Swal.fire({
-          icon: 'warning',
-          title: 'ข้อมูลไม่ครบถ้วน',
-          text: `การลาประเภท "${leaveType}" จำเป็นต้องระบุเหตุผลเพิ่มเติม/สถานที่ครับ`,
-          confirmButtonColor: '#0d6efd'
-        });
-      } else {
-        alert(`การลาประเภท "${leaveType}" จำเป็นต้องระบุเหตุผลเพิ่มเติม/สถานที่ครับ`);
-      }
-      return; // 🔴 หยุดการทำงาน ไม่ให้ไปหน้ายืนยัน
+    const note = (document.getElementById('leave-note')?.value || '').trim();
+
+    if (MANDATORY_NOTE_TYPES.includes(leaveType) && note === "") {
+      return uiAlert('ข้อมูลไม่ครบถ้วน', `การลาประเภท "${leaveType}" จำเป็นต้องระบุเหตุผลเพิ่มเติม/สถานที่ครับ`);
     }
 
-    // 2. เติมข้อมูลหลัก
-    document.getElementById('f-name').innerText = currentUser.name; 
+    document.getElementById('f-name').innerText = currentUser.name;
     document.getElementById('f-group').innerText = currentUser.group;
-    document.getElementById('f-type').innerText = leaveType; 
+    document.getElementById('f-type').innerText = leaveType;
     document.getElementById('f-start').innerText = document.getElementById('leave-date').value;
-    document.getElementById('f-dur').innerText = document.getElementById('leave-duration').value + ' วัน'; 
+    document.getElementById('f-dur').innerText = document.getElementById('leave-duration').value + ' วัน';
     document.getElementById('f-time').innerText = new Date().toLocaleString('th-TH');
-    
-    // เติมข้อมูลสถานที่
-    const floorLabel = document.getElementById('f-floor');
-    if (floorLabel) floorLabel.innerText = floorChecks.join(', ');
+    document.getElementById('f-floor').innerText = floorChecks.join(', ');
+    document.getElementById('f-note').innerText = note || '-';
 
-    // 3. ดึงเหตุผลไปโชว์ในใบยืนยัน
-    const noteLabel = document.getElementById('f-note');
-    if (noteLabel) noteLabel.innerText = note ? note : "-";
-
-    // 4. สรุปช่วงเวลา
     let examHtml = '';
     document.querySelectorAll('.exam-row').forEach(row => {
       let checked = Array.from(row.querySelectorAll('input:checked')).map(cb => cb.value);
-      if(checked.length === 0) checked = ['ไม่ได้ระบุ'];
+      if (checked.length === 0) checked = ['ไม่ได้ระบุ'];
       examHtml += `<div>• ${row.getAttribute('data-date')}: ${checked.join(', ')}</div>`;
     });
-    
-    const examContainer = document.getElementById('f-exams');
-    if (examContainer) examContainer.innerHTML = examHtml;
+    document.getElementById('f-exams').innerHTML = examHtml;
 
-    // 5. สั่งเปลี่ยนหน้า
     showView('view-confirm');
   }
-  
+
   async function submitLeave() {
-    // 🟢 ดึงข้อมูลชั้นที่เลือกไว้
     const floorChecks = Array.from(document.querySelectorAll('.floor-check:checked')).map(cb => cb.value);
     const floorText = floorChecks.join(' และ ');
 
-    const btn = document.getElementById('btn-submit'); btn.disabled = true; btn.innerText = 'กำลังส่ง...';
+    const btn = document.getElementById('btn-submit');
+    btn.disabled = true; btn.innerText = 'กำลังส่ง...';
+
     try {
-      let examDetails = [];
+      const examDetails = [];
       document.querySelectorAll('.exam-row').forEach(row => {
         let checked = Array.from(row.querySelectorAll('input:checked')).map(cb => cb.value);
-        if(checked.length === 0) checked = ['ไม่ได้ระบุ'];
-        
-        // แนบข้อมูลสถานที่เข้าไปต่อท้ายช่วงเวลา (Backend จะดึงไปโชว์อัตโนมัติ)
+        if (checked.length === 0) checked = ['ไม่ได้ระบุ'];
         checked.push(`📍สถานที่: ${floorText}`);
-
         examDetails.push({ date: row.getAttribute('data-date'), exams: checked });
       });
 
-      // 🟢 ดึงข้อความเหตุผลเพิ่มเติมเตรียมส่งไปหลังบ้าน
-      const noteText = document.getElementById('leave-note').value.trim();
+      const noteText = (document.getElementById('leave-note')?.value || '').trim();
+      const ipAddress = await getClientIP();
+      const deviceStr = getDeviceDetails();
+      const finalInformer = (lineProfile && lineProfile.displayName)
+        ? `${lineProfile.displayName},${deviceStr},${ipAddress}`
+        : `${deviceStr},${ipAddress}`;
 
-      let ipAddress = await getClientIP(); let deviceStr = getDeviceDetails(); let finalInformer = "";
-      if (lineProfile && lineProfile.displayName) finalInformer = `${lineProfile.displayName},${deviceStr},${ipAddress}`;
-      else finalInformer = `${deviceStr},${ipAddress}`;
-      
-      const res = await callAPI('submitLeave', { 
-        data: { 
-          user: currentUser, 
-          leaveCode: document.getElementById('leave-type').value, 
-          startDate: document.getElementById('leave-date').value, 
-          examDetails: examDetails, 
+      const res = await callAPI('submitLeave', {
+        data: {
+          user: currentUser,
+          leaveCode: document.getElementById('leave-type').value,
+          startDate: document.getElementById('leave-date').value,
+          examDetails,
           informer: finalInformer,
-          note: noteText // 🟢 แนบเหตุผลส่งไปตรงนี้
+          note: noteText
         }
       });
-      
-      if (res && res.success) { 
-        Swal.fire({
-          icon: 'success',
-          title: 'สำเร็จ!',
-          text: 'ส่งข้อมูลการลาเรียบร้อยแล้ว',
-          timer: 2000,
-          showConfirmButton: false
-        });
-        showView('view-main'); 
-        
-        // 🟢 ล้างค่าฟอร์มทั้งหมดหลังจากส่งข้อมูลเสร็จ
+
+      if (res && res.success) {
+        Swal.fire({ icon: 'success', title: 'สำเร็จ!', text: 'ส่งข้อมูลการลาเรียบร้อยแล้ว', timer: 2000, showConfirmButton: false });
+        showView('view-main');
         document.getElementById('leave-date').value = '';
         const noteEl = document.getElementById('leave-note');
         if (noteEl) noteEl.value = '';
         document.querySelectorAll('.floor-check').forEach(cb => cb.checked = false);
-        
         setupLeaveRules();
-      } 
-      else { 
-        Swal.fire({
-          icon: 'error',
-          title: 'เกิดข้อผิดพลาด',
-          text: res ? res.message : 'ไม่มีการตอบสนองจากเซิร์ฟเวอร์'
-        });
+      } else {
+        uiAlert('เกิดข้อผิดพลาด', res ? res.message : 'ไม่มีการตอบสนองจากเซิร์ฟเวอร์', 'error');
       }
-    } catch (err) { 
-      Swal.fire({
-        icon: 'error',
-        title: 'การเชื่อมต่อขัดข้อง',
-        text: err.message
-      });
-    } finally { 
-      btn.disabled = false;
-      btn.innerText = 'ยืนยันและส่งข้อมูล'; 
+    } catch (err) {
+      uiAlert('การเชื่อมต่อขัดข้อง', err.message, 'error');
+    } finally {
+      btn.disabled = false; btn.innerText = 'ยืนยันและส่งข้อมูล';
     }
   }
 
-// ================= เริ่มต้นฟังก์ชันโหลดวันลา =================
-async function loadMyLeaves() {
-    // 🟢 1. ดักจับและค้นหารหัสพนักงานจากทุกตัวแปรที่เป็นไปได้
-    let myId = "";
-    if (typeof currentUser !== 'undefined' && currentUser !== null) {
-      myId = currentUser.ramaId || currentUser.ramaID || currentUser.id || currentUser.userid || "";
-    }
+  // --- My Leaves & Cancel ---
+  async function loadMyLeaves() {
+    const myId = currentUser ? (currentUser.ramaId || currentUser.ramaID || currentUser.id || "") : "";
+    if (!myId) return uiAlert('แจ้งเตือน', 'ไม่พบรหัสประจำตัว กรุณาล็อกอินใหม่อีกครั้ง');
 
-    // 🟢 2. เช็กว่าหารหัสเจอไหม ถ้าไม่เจอให้แจ้งเตือน
-    if (!myId) {
-      alert("ไม่พบรหัสประจำตัว กรุณาล็อกอินใหม่อีกครั้ง หรือเช็กตัวแปรผู้ใช้งานครับ");
-      console.error("User object:", currentUser);
-      return;
-    }
-
-    const resDiv = document.getElementById('my-leave-results'); 
-    resDiv.innerHTML = '<p class="text-center">กำลังโหลด...</p>'; 
+    const resDiv = document.getElementById('my-leave-results');
+    resDiv.innerHTML = '<p class="text-center">กำลังโหลด...</p>';
     showView('view-my-leave');
-    
+
     try {
-      // 🟢 3. ส่ง myId ที่หามาได้ไปให้หลังบ้าน (รับรองว่าคราวนี้ส่งไปถึงแน่นอน)
       let results = await callAPI('getMyLeaves', { ramaId: myId });
-      
-      if (results && results.data && Array.isArray(results.data)) {
-        results = results.data;
+      if (results && results.data && Array.isArray(results.data)) results = results.data;
+
+      if (!Array.isArray(results) || results.length === 0) {
+        resDiv.innerHTML = '<div class="alert alert-light text-center border">ไม่มีรายการลาที่กำลังจะมาถึง</div>';
+        return;
       }
 
-      if (!Array.isArray(results) || results.length === 0) { 
-        resDiv.innerHTML = '<div class="alert alert-light text-center border">ไม่มีรายการลาที่กำลังจะมาถึง</div>'; 
-        console.log("No data found for ID:", myId); // เช็กใน Console ได้ว่ามันไปค้นหาด้วยรหัสอะไร
-        return; 
-      }
-      
       results.sort((a, b) => new Date(a.leaveDate) - new Date(b.leaveDate));
 
+      const todayObj = new Date(); todayObj.setHours(0, 0, 0, 0);
       let html = '<div class="list-group shadow-sm">';
-      const todayObj = new Date(); 
-      todayObj.setHours(0, 0, 0, 0); 
-      
-      results.forEach(item => { 
-        const stat = item.status || ""; 
-        const exam = item.exam || ""; 
+
+      results.forEach(item => {
+        const stat = item.status || "";
+        const exam = item.exam || "";
         let badges = '';
-        
-        // --- 1. เช็กสถานะเพื่อโชว์ Badge ---
-        if (stat.includes('ยกเลิกสำเร็จ')) { 
-          badges = '<span class="badge bg-dark">✅ ยกเลิกสำเร็จ</span>'; 
-        } else if (stat.includes('ขอยกเลิก')) { 
-          badges = '<span class="badge bg-danger">⏳ รอแอดมินอนุมัติยกเลิก</span>'; 
-        } else if (stat === 'รับทราบแล้ว') { 
-          badges = '<span class="badge bg-success">✔️ รับทราบแล้ว</span>'; 
-        } else if (!exam.includes('ชั้น 2') && !exam.includes('ชั้น 4')) { 
-          badges = stat ? `<span class="badge bg-info">${stat}</span>` : '<span class="badge bg-secondary">⏳ รอรับทราบ</span>'; 
+
+        if (stat.includes('ยกเลิกสำเร็จ')) badges = '<span class="badge bg-dark">✅ ยกเลิกสำเร็จ</span>';
+        else if (stat.includes('ขอยกเลิก')) badges = '<span class="badge bg-danger">⏳ รอแอดมินอนุมัติยกเลิก</span>';
+        else if (stat.includes('รับทราบแล้ว')) badges = '<span class="badge bg-success">✔️ รับทราบแล้ว</span>';
+        else if (!exam.includes('ชั้น 2') && !exam.includes('ชั้น 4')) {
+          badges = stat && stat !== 'Pending' ? `<span class="badge bg-info">${stat}</span>` : '<span class="badge bg-secondary">⏳ รอรับทราบ</span>';
         } else {
-          if (exam.includes('ชั้น 2')) {
-            badges += stat.includes('ชั้น 2') ? '<span class="badge bg-success me-1">✔️ ชั้น 2</span>' : '<span class="badge bg-warning text-dark me-1">⏳ รอชั้น 2</span>';
-          }
-          if (exam.includes('ชั้น 4')) {
-            badges += stat.includes('ชั้น 4') ? '<span class="badge bg-success">✔️ ชั้น 4</span>' : '<span class="badge bg-warning text-dark">⏳ รอชั้น 4</span>';
-          }
+          if (exam.includes('ชั้น 2')) badges += stat.includes('ชั้น 2') ? '<span class="badge bg-success me-1">✔️ ชั้น 2</span>' : '<span class="badge bg-warning text-dark me-1">⏳ รอชั้น 2</span>';
+          if (exam.includes('ชั้น 4')) badges += stat.includes('ชั้น 4') ? '<span class="badge bg-success">✔️ ชั้น 4</span>' : '<span class="badge bg-warning text-dark">⏳ รอชั้น 4</span>';
         }
 
-        // --- 2. เช็กว่าแสดงปุ่ม "ขอยกเลิก" ได้หรือไม่ ---
-        let rowDateObj = new Date(item.leaveDate);
-        let isFuture = rowDateObj >= todayObj;
+        const rowDateObj = parseYMD(item.leaveDate);
+        const isFuture = rowDateObj >= todayObj;
         let cancelBtn = '';
-        
         if (isFuture && !stat.includes('ขอยกเลิก') && !stat.includes('ยกเลิกสำเร็จ')) {
           cancelBtn = `<div class="mt-2"><button class="btn btn-sm btn-outline-danger py-0 px-2 shadow-sm" onclick="doRequestCancel('${item.eventId}')">❌ ขอยกเลิกการลา</button></div>`;
         }
 
-        let borderClass = stat.includes('ยกเลิก') ? 'border-dark bg-light' : 'border-info';
+        const borderClass = stat.includes('ขอยกเลิก') ? 'border-danger bg-light' : 'border-info';
 
-        // --- 3. สร้างการ์ดแสดงผล ---
         html += `
           <div class="list-group-item border-start border-4 ${borderClass} mb-2 rounded shadow-sm">
             <div class="d-flex justify-content-between mb-1">
               <span class="fw-bold text-primary">${item.leaveDate}</span>
               <span class="badge bg-primary">${item.leaveCode}</span>
             </div>
-            <div class="small text-muted mb-2">ช่วงเวลา: ${exam}</div>
+            <div class="small text-muted mb-2">รายละเอียด: ${exam}</div>
             <div class="text-end">${badges}</div>
             ${cancelBtn}
-          </div>`; 
+          </div>`;
       });
-      
+
       resDiv.innerHTML = html + '</div>';
-      
-    } catch (err) { 
-      resDiv.innerHTML = '<div class="alert alert-danger">เกิดข้อผิดพลาดในการโหลดข้อมูล</div>'; 
+    } catch (err) {
+      resDiv.innerHTML = '<div class="alert alert-danger">เกิดข้อผิดพลาดในการโหลดข้อมูล</div>';
       console.error(err);
     }
   }
 
-  // ================= เริ่มต้นฟังก์ชันกดยกเลิก =================
   async function doRequestCancel(eventId) {
-    if(!confirm('ยืนยันการ "ขอยกเลิก" การลาของวันนี้ใช่หรือไม่?')) return;
+    const ok = await uiConfirm('ขอยกเลิกการลา?', 'ยืนยันการส่งคำขอยกเลิกการลารายการนี้ใช่หรือไม่', 'ยืนยันขอยกเลิก', '#dc3545');
+    if (!ok) return;
+
     try {
-      const res = await callAPI('requestCancel', {eventId: eventId});
-      if(res && res.success) {
-        alert('ส่งคำขอยกเลิกสำเร็จ! กรุณารอเจ้าหน้าที่กดยืนยันครับ');
-        loadMyLeaves(); // โหลดหน้าเว็บใหม่ให้ปุ่มรีเฟรช
-      } else { 
-        alert(res ? res.message : 'เกิดข้อผิดพลาดในการส่งคำขอ'); 
+      const res = await callAPI('requestCancel', { eventId });
+      if (res && res.success) {
+        await uiAlert('ส่งคำขอสำเร็จ', 'กรุณารอเจ้าหน้าที่กดยืนยันการยกเลิกครับ', 'success');
+        loadMyLeaves();
+      } else {
+        uiAlert('เกิดข้อผิดพลาด', res ? res.message : 'ไม่สามารถส่งคำขอได้', 'error');
       }
-    } catch(e) { 
-      alert('การเชื่อมต่อขัดข้อง: ' + e); 
+    } catch (e) {
+      uiAlert('การเชื่อมต่อขัดข้อง', e.message, 'error');
     }
   }
 
-// ================= เริ่มต้นฟังก์ชันค้นหาผู้ลางานประจำวัน =================
+  // --- Public Daily Search ---
   async function executeSearch() {
-    // 1. ดึงข้อมูลจากช่องเลือกวันที่ 
-    // ⚠️ (ถ้าช่องเลือกวันที่ในเว็บคุณไม่ได้ใช้ id="search-date" ให้เปลี่ยนชื่อให้ตรงกันนะครับ)
-    const dateInput = document.getElementById('search-date'); 
-    const searchDate = dateInput ? dateInput.value : "";
+    const searchDate = document.getElementById('search-date')?.value || "";
+    if (!searchDate) return uiAlert('แจ้งเตือน', 'กรุณาเลือกวันที่ต้องการค้นหา');
 
-    if (!searchDate) return alert('กรุณาเลือกวันที่ต้องการค้นหา');
-
-    // 2. เตรียมพื้นที่แสดงผล
-    const resDiv = document.getElementById('search-results'); 
+    const resDiv = document.getElementById('search-results');
     if (resDiv) resDiv.innerHTML = '<p class="text-center">กำลังค้นหาข้อมูล...</p>';
 
     try {
-      // 3. เรียก API ดึงข้อมูลคนที่ลาในวันนั้น (ไม่ต้องส่งรหัสผู้ใช้)
       let results = await callAPI('searchLeaveByDate', { date: searchDate });
-      
       if (results && results.data && Array.isArray(results.data)) results = results.data;
 
-      if (!Array.isArray(results) || results.length === 0) { 
-        if (resDiv) resDiv.innerHTML = '<div class="alert alert-light text-center border">✅ ไม่มีผู้ลางานในวันที่เลือก</div>'; 
-        return; 
+      if (!Array.isArray(results) || results.length === 0) {
+        if (resDiv) resDiv.innerHTML = '<div class="alert alert-light text-center border">✅ ไม่มีผู้ลางานในวันที่เลือก</div>';
+        return;
       }
 
       let html = '<div class="list-group shadow-sm">';
-      
-      // 4. แสดงรายชื่อทุกคนที่ลางานในวันนั้น
-      results.forEach(item => { 
-        const stat = item.status || ""; 
-        const exam = item.exam || ""; 
+      results.forEach(item => {
+        const stat = item.status || "";
+        const exam = item.exam || "";
+        const isCancel = stat.includes('ขอยกเลิก');
 
         html += `
-          <div class="list-group-item border-start border-4 border-info mb-2 rounded shadow-sm">
-            <div class="d-flex justify-content-between mb-1">
-              <span class="fw-bold text-dark">👤 ${item.name}</span>
+          <div class="list-group-item border-start border-4 ${isCancel ? 'border-danger' : 'border-info'} mb-2 rounded shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold text-dark">👤 ${item.name} ${item.group ? `<span class="badge border border-secondary text-secondary ms-1" style="font-size:0.7em;">${item.group}</span>` : ''}</span>
               <span class="badge bg-primary">ลา${item.leaveCode}</span>
             </div>
             <div class="small text-muted mb-1">ช่วงเวลา: ${exam}</div>
-            <div class="small text-muted" style="font-size: 0.8em;">สถานะ: ${stat || 'รอรับทราบ'}</div>
-          </div>`; 
+            <div class="small ${isCancel ? 'text-danger fw-bold' : 'text-muted'}" style="font-size: 0.8em;">สถานะ: ${stat || 'รอรับทราบ'}</div>
+          </div>`;
       });
-      
+
       if (resDiv) resDiv.innerHTML = html + '</div>';
-      
-    } catch (err) { 
-      if (resDiv) resDiv.innerHTML = '<div class="alert alert-danger">เกิดข้อผิดพลาดในการดึงข้อมูล</div>'; 
+    } catch (err) {
+      if (resDiv) resDiv.innerHTML = '<div class="alert alert-danger">เกิดข้อผิดพลาดในการดึงข้อมูล</div>';
       console.error(err);
     }
-  }  
+  }
 </script>
 </body>
 </html>
