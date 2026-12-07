@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>สรุปการลาของแพทย์หน่วยโรคผิวหนัง 1.01</title>
+  <title>สรุปการลาของแพทย์หน่วยโรคผิวหนัง 1.10</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
-    /* CSS พื้นฐาน (Light Mode) */
     body { background-color: #f8f9fa; font-family: 'Sarabun', sans-serif; transition: background-color 0.3s; }
     .header-panel { background: linear-gradient(135deg, #20c997 0%, #12a378 100%); color: white; padding: 20px; border-radius: 0 0 15px 15px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); position: relative; }
     .table-container { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow-x: auto; transition: background-color 0.3s; }
     .badge-leave { font-size: 0.85em; padding: 5px 10px; }
     th { white-space: nowrap; background-color: #f1f4f9 !important; transition: background-color 0.3s; }
     td { vertical-align: middle; white-space: nowrap; }
+    td.wrap-cell { white-space: normal; min-width: 240px; max-width: 420px; }
     .timestamp-text { font-size: 0.8em; color: #888; }
-    .btn-theme-toggle { position: absolute; top: 15px; right: 20px; background: rgba(255,255,255,0.2); border: none; color: white; padding: 5px 10px; border-radius: 20px; font-size: 0.9em; backdrop-filter: blur(5px); }
+    .btn-theme-toggle { position: absolute; top: 15px; right: 20px; background: rgba(255,255,255,0.2); border: none; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.9em; backdrop-filter: blur(5px); }
     .btn-theme-toggle:hover { background: rgba(255,255,255,0.4); }
 
-    /* CSS สำหรับ Dark Mode อัตโนมัติ */
     [data-bs-theme="dark"] body { background-color: #121212; }
     [data-bs-theme="dark"] .header-panel { background: linear-gradient(135deg, #198754 0%, #0f5132 100%); box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
     [data-bs-theme="dark"] .table-container { background-color: #1e1e1e; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
@@ -31,16 +31,15 @@
 <div class="container-fluid mt-2 mb-5">
   <div class="header-panel text-center">
     <button class="btn-theme-toggle" onclick="toggleThemeManual()" id="themeBtn">☀️ โหมดสว่าง</button>
-    
-    <h3 class="fw-bold mb-0">📊 สรุปการลาแพทย์หน่วยโรคผิวหนัง 1.01</h3>
-    <p class="mb-0 mt-2 opacity-75">แสดงข้อมูลการลา นับตั้งแต่วันนี้ไป</p>
+    <h3 class="fw-bold mb-0">📊 สรุปการลาแพทย์หน่วยโรคผิวหนัง 1.10</h3>
+    <p class="mb-0 mt-2 opacity-75">แสดงข้อมูลการลา นับตั้งแต่วันนี้ไป <span id="recordCount" class="badge bg-light text-success ms-1"></span></p>
   </div>
 
-  <div class="row mb-3">
-    <div class="col-md-6 mb-2">
-      <input type="text" id="searchInput" class="form-control form-control-lg" placeholder="🔍 ค้นหา ชื่อ หรือ รหัสบุคล..." onkeyup="filterTable()">
+  <div class="row g-2 mb-3">
+    <div class="col-md-5">
+      <input type="text" id="searchInput" class="form-control form-control-lg" placeholder="🔍 ค้นหา ชื่อ, รหัส, สถานที่ หรือเหตุผล..." oninput="filterTable()">
     </div>
-    <div class="col-md-6 mb-2">
+    <div class="col-md-5">
       <select id="groupFilter" class="form-select form-select-lg" onchange="filterTable()">
         <option value="">-- แสดงทุกกลุ่ม --</option>
         <option value="อาจารย์">อาจารย์ ประจำ/บริการ/พิเศษ</option>
@@ -49,6 +48,9 @@
         <option value="เจ้าหน้าที่">เจ้าหน้าที่</option>
       </select>
     </div>
+    <div class="col-md-2 d-grid">
+      <button id="btnRefresh" class="btn btn-success btn-lg fw-bold" onclick="loadDashboardData(true)">🔄 รีเฟรช</button>
+    </div>
   </div>
 
   <div class="table-container">
@@ -56,98 +58,96 @@
       <div class="spinner-border text-success mb-2" role="status"></div><br>
       กำลังโหลดข้อมูล...
     </div>
-    
+
     <table class="table table-hover d-none align-middle" id="dashboardTable">
-      <thead class="table-light" id="tableHead">
+      <thead class="table-light">
         <tr>
           <th>วันที่ลา</th>
           <th>รหัสบุคคล</th>
           <th>ชื่อ-สกุล</th>
           <th>กลุ่ม (Group)</th>
           <th>ประเภท</th>
-          <th>ช่วงเวลาตรวจ</th>
+          <th>ช่วงเวลาตรวจ / สถานะ</th>
           <th>ข้อมูลผู้ทำรายการ (Informer)</th>
           <th>เวลาบันทึก</th>
         </tr>
       </thead>
-      <tbody id="tableBody">
-        </tbody>
+      <tbody id="tableBody"></tbody>
     </table>
-    
+
     <div id="noData" class="alert alert-warning text-center d-none mt-3 border-0 shadow-sm">
-      ไม่มีรายการขออนุมัติลาที่รออยู่
+      ไม่มีรายการลาที่ตรงกับเงื่อนไข
     </div>
   </div>
 </div>
 
 <script>
-  // ==========================================
-  // 📍 นำ URL ของ Web App Google Apps Script มาวางที่นี่
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwmRMQDNTAEL6AxwWGC4WrOYstKO_uLlQJ06sUf_sbzbxPthhi6K5Yb1GX4sKOs6jW4/exec';  
-  // ==========================================
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwmRMQDNTAEL6AxwWGC4WrOYstKO_uLlQJ06sUf_sbzbxPthhi6K5Yb1GX4sKOs6jW4/exec';
 
   let allData = [];
   let isDarkMode = false;
-  let systemData = {};
 
-  // --- ฟังก์ชันจัดการ Dark Mode อัตโนมัติตามเวลา ---
   function applyThemeByTime() {
     const currentHour = new Date().getHours();
-    // ถ้าเวลาตั้งแต่ 18:00 น. ถึง 05:59 น. ให้เป็นโหมดมืด
-    if (currentHour >= 18 || currentHour < 6) {
-      setTheme('dark');
-    } else {
-      setTheme('light');
-    }
+    setTheme((currentHour >= 18 || currentHour < 6) ? 'dark' : 'light');
   }
 
-  // ฟังก์ชันปรับสีหน้าจอ
   function setTheme(theme) {
-    const htmlTag = document.documentElement;
-    const themeBtn = document.getElementById('themeBtn');
-    
-    if (theme === 'dark') {
-      htmlTag.setAttribute('data-bs-theme', 'dark');
-      themeBtn.innerText = '🌙 โหมดมืด';
-      isDarkMode = true;
-    } else {
-      htmlTag.setAttribute('data-bs-theme', 'light');
-      themeBtn.innerText = '☀️ โหมดสว่าง';
-      isDarkMode = false;
-    }
+    document.documentElement.setAttribute('data-bs-theme', theme);
+    document.getElementById('themeBtn').innerText = theme === 'dark' ? '🌙 โหมดมืด' : '☀️ โหมดสว่าง';
+    isDarkMode = theme === 'dark';
   }
 
-  // ฟังก์ชันให้ผู้ใช้กดสลับเองได้
   function toggleThemeManual() {
     setTheme(isDarkMode ? 'light' : 'dark');
   }
 
-  // --- ดึงข้อมูลเมื่อโหลดหน้าเว็บ ---
-  window.onload = async function() {
-    applyThemeByTime(); // เช็กเวลาและเปลี่ยนสีทันทีที่เปิดหน้าเว็บ
+  window.onload = function() {
+    applyThemeByTime();
+    loadDashboardData(false);
+  };
+
+  async function loadDashboardData(isManualRefresh) {
+    const loading = document.getElementById('loading');
+    const table = document.getElementById('dashboardTable');
+    const noData = document.getElementById('noData');
+    const btn = document.getElementById('btnRefresh');
+
+    if (isManualRefresh) {
+      btn.disabled = true; btn.innerText = '⏳ โหลด...';
+      table.classList.add('d-none');
+      noData.classList.add('d-none');
+      loading.classList.remove('d-none');
+      loading.innerHTML = '<div class="spinner-border text-success mb-2" role="status"></div><br>กำลังโหลดข้อมูล...';
+    }
 
     try {
-  // โค้ดส่วนดึงข้อมูลใน dashboard.html
       const response = await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'getDashboardData' })
       });
       const data = await response.json();
-      allData = data;
-      renderTable(allData);
+      allData = Array.isArray(data) ? data : [];
+      filterTable();
     } catch (error) {
-      document.getElementById('loading').innerHTML = '<div class="alert alert-danger">เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล กรุณาลองใหม่อีกครั้ง</div>';
+      loading.innerHTML = '<div class="alert alert-danger">เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล กรุณาลองใหม่อีกครั้ง</div>';
       console.error(error);
+    } finally {
+      if (isManualRefresh) {
+        btn.disabled = false; btn.innerText = '🔄 รีเฟรช';
+      }
     }
-  };
+  }
 
-function renderTable(data) {
+  function renderTable(data) {
     document.getElementById('loading').classList.add('d-none');
     const tbody = document.getElementById('tableBody');
     const table = document.getElementById('dashboardTable');
     const noData = document.getElementById('noData');
-    
+    const countEl = document.getElementById('recordCount');
+
     tbody.innerHTML = '';
+    if (countEl) countEl.innerText = `${data ? data.length : 0} รายการ`;
 
     if (!data || data.length === 0) {
       table.classList.add('d-none');
@@ -159,39 +159,40 @@ function renderTable(data) {
     noData.classList.add('d-none');
 
     data.forEach(row => {
-      // 1. จัดการสี Badge ของประเภทการลา
       let badgeClass = 'bg-secondary';
-      if(row.leaveCode === 'ป่วย') badgeClass = 'bg-danger';
-      else if(row.leaveCode === 'กิจ') badgeClass = 'bg-warning text-dark';
-      else if(row.leaveCode === 'พักผ่อน') badgeClass = 'bg-success';
-      else if(row.leaveCode === 'เรียนเลือก' || row.leaveCode === 'ประชุม') badgeClass = 'bg-info text-dark';
-      else if(row.leaveCode === 'ต่างประเทศ') badgeClass = 'bg-primary';
+      if (row.leaveCode === 'ป่วย') badgeClass = 'bg-danger';
+      else if (row.leaveCode === 'กิจ') badgeClass = 'bg-warning text-dark';
+      else if (row.leaveCode === 'พักผ่อน') badgeClass = 'bg-success';
+      else if (row.leaveCode === 'เรียนเลือก' || row.leaveCode === 'ประชุม') badgeClass = 'bg-info text-dark';
+      else if (row.leaveCode === 'ต่างประเทศ') badgeClass = 'bg-primary';
 
-      // 🟢 2. ระบบตรวจสอบ Badge สถานะรับทราบ (ชั้น 2, ชั้น 4)
-      const stat = row.status || ""; 
-      const exam = row.exam || ""; 
+      const stat = row.status || "";
+      const exam = row.exam || "";
       let statusBadges = '';
 
-      if (stat === 'รับทราบแล้ว') { 
-        statusBadges = '<span class="badge bg-success">✔️ รับทราบแล้ว</span>'; 
-      } else if (!exam.includes('ชั้น 2') && !exam.includes('ชั้น 4')) { 
-        statusBadges = stat ? `<span class="badge bg-info">${stat}</span>` : '<span class="badge bg-secondary">⏳ รอรับทราบ</span>'; 
+      if (stat.includes('ขอยกเลิก')) {
+        statusBadges = '<span class="badge bg-danger">🔴 รอแอดมินอนุมัติยกเลิก</span>';
+      } else if (stat.includes('รับทราบแล้ว')) {
+        statusBadges = '<span class="badge bg-success">✔️ รับทราบแล้ว</span>';
+      } else if (!exam.includes('ชั้น 2') && !exam.includes('ชั้น 4')) {
+        statusBadges = stat && stat !== 'Pending' ? `<span class="badge bg-info">${stat}</span>` : '<span class="badge bg-secondary">⏳ รอรับทราบ</span>';
       } else {
         if (exam.includes('ชั้น 2')) statusBadges += stat.includes('ชั้น 2') ? '<span class="badge bg-success me-1">✔️ ชั้น 2</span>' : '<span class="badge bg-warning text-dark me-1">⏳ รอชั้น 2</span>';
         if (exam.includes('ชั้น 4')) statusBadges += stat.includes('ชั้น 4') ? '<span class="badge bg-success">✔️ ชั้น 4</span>' : '<span class="badge bg-warning text-dark">⏳ รอชั้น 4</span>';
       }
 
-      // 3. สร้างแถวตาราง
       const tr = document.createElement('tr');
+      if (stat.includes('ขอยกเลิก')) tr.classList.add('table-danger');
+
       tr.innerHTML = `
         <td class="fw-bold text-success">${row.leaveDate}</td>
         <td class="text-muted">${row.ramaID}</td>
         <td class="fw-bold">${row.name}</td>
         <td><span class="badge border border-secondary text-secondary">${row.group}</span></td>
         <td><span class="badge badge-leave ${badgeClass}">${row.leaveCode}</span></td>
-        <td>
-          <div style="font-size: 0.9em;">${row.exam}</div>
-          <div class="mt-1">${statusBadges}</div> <!-- 🟢 แทรก Badge ไว้ใต้ช่วงเวลาตรวจ -->
+        <td class="wrap-cell">
+          <div style="font-size: 0.9em;">${exam}</div>
+          <div class="mt-1">${statusBadges}</div>
         </td>
         <td class="small text-info opacity-75">${row.informer}</td>
         <td class="timestamp-text">${row.timestamp}</td>
@@ -199,30 +200,26 @@ function renderTable(data) {
       tbody.appendChild(tr);
     });
   }
-  
+
   function filterTable() {
-    const searchInput = document.getElementById('searchInput');
-    const searchText = searchInput ? searchInput.value.toLowerCase().trim() : "";
-    const groupFilterNode = document.getElementById('groupFilter');
-    const groupFilter = groupFilterNode ? groupFilterNode.value : "";
+    const searchText = (document.getElementById('searchInput')?.value || "").toLowerCase().trim();
+    const groupFilter = document.getElementById('groupFilter')?.value || "";
 
     const filteredData = allData.filter(row => {
-      // 1. ค้นหาข้อความ (เพิ่มให้หาจากสถานที่และสถานะได้ด้วย)
-      const matchSearch = (row.name && row.name.toLowerCase().includes(searchText)) || 
-                          (row.ramaID && row.ramaID.includes(searchText)) ||
-                          (row.exam && row.exam.toLowerCase().includes(searchText)) ||
-                          (row.status && row.status.toLowerCase().includes(searchText));
-      
-      // 2. ค้นหากลุ่ม (ตามโค้ดเดิมของคุณเป๊ะๆ แค่เพิ่มป้องกัน Error)
-      let matchGroup = false;
-      let userGroup = (row.group || "").trim(); 
+      const matchSearch =
+        (row.name && row.name.toLowerCase().includes(searchText)) ||
+        (row.ramaID && row.ramaID.toLowerCase().includes(searchText)) ||
+        (row.exam && row.exam.toLowerCase().includes(searchText)) ||
+        (row.status && row.status.toLowerCase().includes(searchText));
 
+      const userGroup = (row.group || "").trim();
+      let matchGroup = false;
       if (groupFilter === "") matchGroup = true;
       else if (groupFilter === "อาจารย์") matchGroup = ["อาจารย์ประจำ", "อาจารย์สายบริการ", "อาจารย์พิเศษ"].includes(userGroup);
       else if (groupFilter === "แพทย์ประจำบ้าน") matchGroup = ["แพทย์ประจำบ้านปี 2", "แพทย์ประจำบ้านปี 3", "แพทย์ประจำบ้านปี 4"].includes(userGroup);
       else if (groupFilter === "แพทย์ผู้ช่วย") matchGroup = ["แพทย์ผู้ช่วยวิจัย", "แพทย์ผู้ช่วยอาจารย์"].includes(userGroup);
-      else matchGroup = userGroup === groupFilter;
-      
+      else matchGroup = !["อาจารย์ประจำ", "อาจารย์สายบริการ", "อาจารย์พิเศษ", "แพทย์ประจำบ้านปี 2", "แพทย์ประจำบ้านปี 3", "แพทย์ประจำบ้านปี 4", "แพทย์ผู้ช่วยวิจัย", "แพทย์ผู้ช่วยอาจารย์"].includes(userGroup);
+
       return matchSearch && matchGroup;
     });
 
